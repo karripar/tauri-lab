@@ -1,28 +1,47 @@
-import { useStore } from "@/stores/DBStore";
-import { useEffect } from "react";
-import { useLocation } from "react-router";
+
+import { useStore } from '@/stores/DBStore';
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router';
+import { PointerIcon, ThumbsDownIcon, ThumbsUpIcon } from 'lucide-react';
 
 const Detected = () => {
-  const { addFaces } = useStore();
+  const navigate = useNavigate();
   const { state } = useLocation();
+  const { addFaces } = useStore();
+  const [time, setTime] = useState(2);
 
   useEffect(() => {
     try {
-    addFaces(state);
+      addFaces(state);
     } catch (error) {
-      console.error("Error adding faces:", error);
+      console.error(error);
     }
-  }), [];
 
+    const interval = setInterval(() => {
+      setTime((prevTime) => {
+        if (prevTime <= 1) {
+          clearInterval(interval);
+          navigate('/gesture/' + state.label);
+        }
+        return prevTime - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   return (
-    <>
-      <div className="min-h-screen bg-linear-to-br from-slate-50 via-white to-slate-100 text-slate-900 p-6 space-y-10">
-        <h1 className="text-4xl font-bold tracking-tight bg-linear-to-r from-indigo-600 to-cyan-500 bg-clip-text text-transparent">
-          Detected Faces
-        </h1>
-      </div>
-    </>
+    <div className="p-10 text-center text-xl leading-10">
+      <h2 className="text-3xl text-center">{state.label}, prepare to vote</h2>
+      <p>
+        <ThumbsUpIcon className="inline" /> or{' '}
+        <ThumbsDownIcon className="inline" /> to vote,
+      </p>
+      <p>
+        <PointerIcon className="inline" /> to save
+      </p>
+      <p className="text-sm">In {time}s</p>
+    </div>
   );
 };
 
