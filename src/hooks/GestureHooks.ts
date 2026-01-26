@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from "react";
-import { FilesetResolver, GestureRecognizer } from "@mediapipe/tasks-vision";
+import { useEffect, useRef, useState } from 'react';
+import { GestureRecognizer, FilesetResolver } from '@mediapipe/tasks-vision';
 
-const UseGestureRecognition = (
-  videoRef: React.RefObject<HTMLVideoElement | null>
+const useGestureRecognition = (
+  videoRef: React.RefObject<HTMLVideoElement | null>,
 ) => {
-  const [gesture, setGesture] = useState<string>("");
-  const [savedGesture, setSavedGesture] = useState<string>("");
+  const [gesture, setGesture] = useState<string>('');
+  const [savedGesture, setSavedGesture] = useState<string>('');
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null); // Timer for frame processing
 
   useEffect(() => {
@@ -14,20 +14,20 @@ const UseGestureRecognition = (
     // Initialize the GestureRecognizer
     const initializeGestureRecognizer = async () => {
       try {
-        const filesetResolver = await FilesetResolver.forVisionTasks("/wasm");
+        const filesetResolver = await FilesetResolver.forVisionTasks('/wasm');
         gestureRecognizer = await GestureRecognizer.createFromOptions(
           filesetResolver,
           {
             baseOptions: {
-              modelAssetPath: "/models/gesture_recognizer.task",
-              delegate: "GPU",
+              modelAssetPath: '/models/gesture_recognizer.task',
+              delegate: 'GPU',
             },
-            runningMode: "VIDEO",
+            runningMode: 'VIDEO',
             numHands: 1,
-          }
+          },
         );
       } catch (error) {
-        console.error("Error initializing GestureRecognizer:", error);
+        console.error('Error initializing GestureRecognizer:', error);
       }
     };
 
@@ -38,54 +38,56 @@ const UseGestureRecognition = (
           const nowInMs = Date.now();
           const results = gestureRecognizer.recognizeForVideo(
             videoRef.current,
-            nowInMs
+            nowInMs,
           );
 
-          results.gestures.forEach((gestureResult) => {
-            gestureResult.forEach((gesture) => {
-                const currentGesture = gesture.categoryName;
-                if (currentGesture !== 'None') {
-                    if (['Thumb_Up', 'Thumb_Down'].includes(currentGesture)) {
-                        setGesture(currentGesture);
-                        setSavedGesture(currentGesture);
-                    } else {
-                        setGesture(currentGesture);
-                    }
-                } else {
-                    setGesture(currentGesture);
+          results.gestures.forEach((gestureGroup) => {
+            gestureGroup.forEach((gestureResult) => {
+              const currentGesture = gestureResult.categoryName;
+              console.log('testi', currentGesture, gesture);
+              if (currentGesture !== 'None') {
+                if (
+                  currentGesture === 'Thumb_Up' ||
+                  currentGesture === 'Thumb_Down'
+                ) {
+                  setGesture(currentGesture);
+                  setSavedGesture(currentGesture);
+                } else if (currentGesture !== gesture) {
+                  setGesture(currentGesture);
                 }
+              }
             });
           });
-
         }
       } catch (error) {
-        console.error("Error processing video frames:", error);
+        setGesture('processVideoFrames error: ' + (error as Error).message);
       } finally {
-        // Schedule the next frame processing
         if (timer.current) {
           clearTimeout(timer.current);
+          timer.current = setTimeout(processVideoFrames, 100); // Process frames periodically
         }
-        timer.current = setTimeout(processVideoFrames, 100); // Process every 100ms
       }
     };
 
     // Main initialization function
     const main = async () => {
-      try {
-        if (!videoRef || !videoRef.current) return;
+      if (videoRef) {
+        try {
+          if (!videoRef.current) return;
 
-        // Wait for the video element to be ready
-        await new Promise<void>((resolve) => {
-          if (videoRef && videoRef.current) {
-            if (videoRef.current.readyState >= 2) resolve();
-            else videoRef.current.oncanplay = () => resolve();
-          }
-        });
+          // Wait for the video element to be ready
+          await new Promise<void>((resolve) => {
+            if (videoRef && videoRef.current) {
+              if (videoRef.current.readyState >= 2) resolve();
+              else videoRef.current.oncanplay = () => resolve();
+            }
+          });
 
-        await initializeGestureRecognizer();
-        timer.current = setTimeout(processVideoFrames, 100); // Start processing frames
-      } catch (error) {
-        console.error("Error in main initialization:", error);
+          await initializeGestureRecognizer();
+          timer.current = setTimeout(processVideoFrames, 100); // Start processing frames
+        } catch (error) {
+          console.error('Error in main initialization:', error);
+        }
       }
     };
 
@@ -103,7 +105,7 @@ const UseGestureRecognition = (
     };
   }, []);
 
-  return { gesture, savedGesture};
+  return { gesture, savedGesture };
 };
 
-export default UseGestureRecognition;
+export { useGestureRecognition };

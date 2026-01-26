@@ -1,13 +1,22 @@
 import { Button } from '@/components/ui/button';
 import { useStore } from '@/stores/DBStore';
+import { useEffect, useState } from 'react';
 import { NavLink } from 'react-router';
 
 const Home = () => {
-  const { faces, votes, deleteAllFromDB} = useStore();
+  const { faces, votes, deleteAllFromDB, isReady} = useStore();
+  const [result, setResult] = useState({ positives: 0, negatives: 0 });
 
   const handleResetDatabase = () => {
     deleteAllFromDB();
+    setResult({ positives: 0, negatives: 0 });
   };
+
+  useEffect(() => {
+    const pos = votes.filter((vote) => vote.vote === 'Thumb_Up').length;
+    const neg = votes.filter((vote) => vote.vote === 'Thumb_Down').length;
+    setResult({ positives: pos, negatives: neg });
+  }, [isReady]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 text-slate-900 p-6 space-y-10">
