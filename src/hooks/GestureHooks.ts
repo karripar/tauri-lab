@@ -5,6 +5,7 @@ const UseGestureRecognition = (
   videoRef: React.RefObject<HTMLVideoElement | null>
 ) => {
   const [gesture, setGesture] = useState<string>("");
+  const [savedGesture, setSavedGesture] = useState<string>("");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null); // Timer for frame processing
 
   useEffect(() => {
@@ -46,11 +47,12 @@ const UseGestureRecognition = (
                 if (currentGesture !== 'None') {
                     if (['Thumb_Up', 'Thumb_Down'].includes(currentGesture)) {
                         setGesture(currentGesture);
+                        setSavedGesture(currentGesture);
                     } else {
-                        setGesture("");
+                        setGesture(currentGesture);
                     }
                 } else {
-                    setGesture("");
+                    setGesture(currentGesture);
                 }
             });
           });
@@ -101,7 +103,7 @@ const UseGestureRecognition = (
     };
   }, []);
 
-  return { gesture };
+  return { gesture, savedGesture};
 };
 
 export default UseGestureRecognition;
