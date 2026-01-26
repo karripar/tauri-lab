@@ -1,24 +1,34 @@
-import Camera from "@/components/Camera";
-import UseGestureRecognition from "@/hooks/GestureHooks";
-import { ThumbsUpIcon } from "lucide-react";
-import { useRef } from "react";
+
+import Camera from '@/components/Camera';
+import UseGestureRecognition from '@/hooks/GestureHooks';
+import { ThumbsDownIcon, ThumbsUpIcon } from 'lucide-react';
+import { useRef } from 'react';
 
 const DetectGesture = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const {gesture} = UseGestureRecognition(videoRef as React.RefObject<HTMLVideoElement>);
+  const { gesture } = UseGestureRecognition(videoRef);
 
-  console.log("Detected gesture:", gesture);
+  console.log('detected gesture:', gesture);
+
   return (
     <>
-      <section className="w-full p-10 text-center text-xl leading-10">
+      <section className="w-full">
         <Camera ref={videoRef} width={800} height={480} />
       </section>
-      <section className="w-full p-10 text-center text-xl leading-10">
-        <div className="text-3xl text-center absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+      <section className="w-full">
+        <div className="absolute top-24 left-0 p-4 bg-stone-900">
           <p>
-            Detected gesture: {gesture} &nbsp; <br />
-            faceName: 'jotain' &nbsp; <ThumbsUpIcon className="inline" />
+            faceName: 'jotain' &nbsp;
+            {gesture === 'Thumb_Up' && <ThumbsUpIcon className="inline" />}
+            {gesture === 'Thumb_Down' && <ThumbsDownIcon className="inline" />}
           </p>
+          <span>
+            {gesture ? (
+              <p>Point up to save</p>
+            ) : (
+              <p>Thumb up or down to vote</p>
+            )}
+          </span>
         </div>
       </section>
     </>

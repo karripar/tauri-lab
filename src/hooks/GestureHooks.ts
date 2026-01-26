@@ -40,12 +40,21 @@ const UseGestureRecognition = (
             nowInMs
           );
 
-          // Update gesture state
-          if (results.gestures.length > 0) {
-            const detectedGesture =
-              results.gestures[0][0]?.categoryName || "No gesture detected";
-            setGesture(detectedGesture);
-          }
+          results.gestures.forEach((gestureResult) => {
+            gestureResult.forEach((gesture) => {
+                const currentGesture = gesture.categoryName;
+                if (currentGesture !== 'None') {
+                    if (['Thumb_Up', 'Thumb_Down'].includes(currentGesture)) {
+                        setGesture(currentGesture);
+                    } else {
+                        setGesture("");
+                    }
+                } else {
+                    setGesture("");
+                }
+            });
+          });
+
         }
       } catch (error) {
         console.error("Error processing video frames:", error);
